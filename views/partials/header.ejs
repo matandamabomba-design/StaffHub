@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+<% if (currentUser) { %>
+<div class="shell">
+  <aside class="side glass">
+    <div class="brand">
+      <span class="logo">S</span>
+      <div><b>StaffHub</b><small>People &amp; Time Off</small></div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-title">Workspace</div>
+      <a href="/dashboard" class="on">Dashboard Overview</a>
+      <% if (currentUser.role === "hr") { %>
+        <a href="#queue">Time Off Queue</a>
+        <div class="nav-title">Organization</div>
+        <a href="#add">Add Employee</a>
+        <a href="#directory">Staff Directory</a>
+      <% } else { %>
+        <a href="#request">Request Time Off</a>
+        <a href="#history">My Leave Requests</a>
+      <% } %>
+    </nav>
+
+    <div class="me">
+      <div class="me-row">
+        <span class="avatar"><%= currentUser.name.split(" ").map(w => w[0]).slice(0, 2).join("") %></span>
+        <div><strong><%= currentUser.name %></strong><small><%= currentUser.department %></small></div>
+      </div>
+      <form action="/logout" method="POST">
+        <button type="submit" class="btn btn-ghost btn-block btn-sm">Sign Out</button>
+      </form>
+    </div>
+  </aside>
+
+  <main class="main">
+<% } %>
+<% if (flash) { %>
+  <div class="flash flash-<%= flash.type === "error" ? "error" : "success" %>"><%= flash.text %></div>
+<% } %>

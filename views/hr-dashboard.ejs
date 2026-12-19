@@ -1,0 +1,116 @@
+<%- include("partials/header") %>
+
+<div class="topbar">
+  <div>
+    <h1>People Management</h1>
+    <p><%= currentUser.position %> · <%= currentUser.department %></p>
+  </div>
+  <span class="pill">HR Admin</span>
+</div>
+
+<div class="stats">
+  <div class="stat glass">
+    <div class="k">Active Employees</div>
+    <div class="v"><%= stats.totalStaff %></div>
+    <div class="d">Enrolled in directory</div>
+  </div>
+  <div class="stat glass">
+    <div class="k">Pending Approvals</div>
+    <div class="v amber"><%= stats.pendingCount %></div>
+    <div class="d">Awaiting HR review</div>
+  </div>
+  <div class="stat glass">
+    <div class="k">Approved Time Off</div>
+    <div class="v green"><%= stats.approvedCount %></div>
+    <div class="d">Processed requests</div>
+  </div>
+</div>
+
+<section class="panel glass" id="queue">
+  <div class="panel-head">
+    <h2>Time Off &amp; Leave Queue</h2>
+    <span class="pill"><%= stats.pendingCount %> Pending</span>
+  </div>
+  <% if (leaveRequests.length === 0) { %>
+    <p class="empty">No leave requests found.</p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Employee</th><th>Leave Type &amp; Period</th><th>Days</th><th>Status</th><th>Decision / Note</th></tr></thead>
+        <tbody>
+          <% leaveRequests.forEach(req => { %>
+            <tr>
+              <td>
+                <div class="who">
+                  <span class="avatar"><%= (req.employee?.name || "?").split(" ").map(w => w[0]).slice(0, 2).join("") %></span>
+                  <div><strong><%= req.employee?.name %></strong><div class="sub"><%= req.employee?.department %> · <%= req.employee?.leaveBalance %>d left</div></div>
+                </div>
+              </td>
+              <td>
+                <strong><%= req.leaveType %></strong> · <%= req.startDate.toDateString() %> – <%= req.endDate.toDateString() %>
+                <div class="sub"><%= req.reason %></div>
+              </td>
+              <td><strong><%= req.days %>d</strong></td>
+              <td><span class="status <%= req.status %>"><%= req.status %></span></td>
+              <td>
+                <% if (req.status === "pending") { %>
+                  <form action="/leaves/<%= req._id %>/review" method="POST" class="review">
+                    <input type="text" name="reviewNote" class="note-input" placeholder="Reason / note" />
+                    <button type="submit" name="action" value="approve" class="btn btn-sm btn-ok">Approve</button>
+                    <button type="submit" name="action" value="reject" class="btn btn-sm btn-no">Reject</button>
+                  </form>
+                <% } else { %>
+                  <span class="sub"><%= req.reviewNote || "Reviewed" %></span>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</section>
+
+<div class="cols rev">
+  <section class="panel glass" id="add">
+    <div class="panel-head"><h2>Onboard New Employee</h2></div>
+    <form action="/staff" method="POST">
+      <div class="field"><label>Full Name</label><input type="text" name="name" placeholder="e.g. David Kato" required /></div>
+      <div class="field"><label>Work Email</label><input type="email" name="email" placeholder="david@staffhub.ug" required /></div>
+      <div class="field"><label>Temporary Password</label><input type="password" name="password" placeholder="Min 6 characters" required /></div>
+      <div class="field"><label>Department</label><input type="text" name="department" placeholder="e.g. Engineering" required /></div>
+      <div class="field"><label>Job Title</label><input type="text" name="position" placeholder="e.g. Backend Developer" required /></div>
+      <div class="field"><label>Annual Leave Allowance (Days)</label><input type="number" name="leaveBalance" value="20" min="0" required /></div>
+      <button type="submit" class="btn btn-block">Create Employee Profile</button>
+    </form>
+  </section>
+
+  <section class="panel glass" id="directory">
+    <div class="panel-head">
+      <h2>Staff Directory</h2>
+      <span class="sub"><%= staffList.length %> people</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Employee</th><th>Department &amp; Role</th><th>Contact</th><th>Balance</th></tr></thead>
+        <tbody>
+          <% staffList.forEach(staff => { %>
+            <tr>
+              <td>
+                <div class="who">
+                  <span class="avatar"><%= staff.name.split(" ").map(w => w[0]).slice(0, 2).join("") %></span>
+                  <strong><%= staff.name %></strong>
+                </div>
+              </td>
+              <td><%= staff.department %><div class="sub"><%= staff.position %></div></td>
+              <td><%= staff.email %></td>
+              <td><strong><%= staff.leaveBalance %>d</strong></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<%- include("partials/footer") %>

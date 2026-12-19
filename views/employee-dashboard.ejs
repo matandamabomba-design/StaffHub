@@ -1,0 +1,83 @@
+<%- include("partials/header") %>
+
+<div class="topbar">
+  <div>
+    <h1>Employee Self-Service</h1>
+    <p><%= currentUser.position %> · <%= currentUser.department %></p>
+  </div>
+  <span class="pill">Employee</span>
+</div>
+
+<div class="stats">
+  <div class="stat glass">
+    <div class="k">Available Time Off</div>
+    <div class="v blue"><%= currentUser.leaveBalance %> Days</div>
+    <div class="d">Remaining annual balance</div>
+  </div>
+  <div class="stat glass">
+    <div class="k">Job Information</div>
+    <div class="v small"><%= currentUser.position %></div>
+    <div class="d"><%= currentUser.department %> Team</div>
+  </div>
+  <div class="stat glass">
+    <div class="k">Submitted Requests</div>
+    <div class="v"><%= myRequests.length %></div>
+    <div class="d">Total time off history</div>
+  </div>
+</div>
+
+<div class="cols">
+  <section class="panel glass" id="request">
+    <div class="panel-head"><h2>Request Time Off</h2></div>
+    <form action="/leaves" method="POST">
+      <div class="field">
+        <label for="leaveType">Leave Category</label>
+        <select id="leaveType" name="leaveType" required>
+          <option value="Annual">Annual Leave</option>
+          <option value="Sick">Sick Leave</option>
+          <option value="Personal">Personal Leave</option>
+          <option value="Unpaid">Unpaid Leave</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="startDate">Start Date</label>
+        <input type="date" id="startDate" name="startDate" required />
+      </div>
+      <div class="field">
+        <label for="endDate">End Date</label>
+        <input type="date" id="endDate" name="endDate" required />
+      </div>
+      <div class="field">
+        <label for="reason">Reason</label>
+        <textarea id="reason" name="reason" rows="3" placeholder="Briefly explain your request..." required></textarea>
+      </div>
+      <button type="submit" class="btn btn-block">Submit Request</button>
+    </form>
+  </section>
+
+  <section class="panel glass" id="history">
+    <div class="panel-head"><h2>My Time Off History</h2></div>
+    <% if (myRequests.length === 0) { %>
+      <p class="empty">You haven't submitted any leave requests yet.</p>
+    <% } else { %>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Category</th><th>Period</th><th>Days</th><th>Status</th><th>HR Note</th></tr></thead>
+          <tbody>
+            <% myRequests.forEach(req => { %>
+              <tr>
+                <td><strong><%= req.leaveType %></strong><div class="sub"><%= req.reason %></div></td>
+                <td><%= req.startDate.toDateString() %><br /><span class="sub">to <%= req.endDate.toDateString() %></span></td>
+                <td><strong><%= req.days %>d</strong></td>
+                <td><span class="status <%= req.status %>"><%= req.status %></span></td>
+                <td><%= req.reviewNote || "—" %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </section>
+</div>
+
+<%- include("partials/footer") %>
